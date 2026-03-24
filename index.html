@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egg Marketplace with Checkout</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fff9e6; padding: 20px; }
+        .shop-container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 2px solid #ffd966; }
+        h1 { color: #856404; text-align: center; }
+        .product-card { border: 1px solid #ffeeba; padding: 15px; border-radius: 8px; background: #fff3cd; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .cart-section { border-top: 2px dashed #ccc; margin-top: 20px; padding-top: 20px; }
+        button { cursor: pointer; padding: 12px; border-radius: 5px; border: none; font-weight: bold; width: 100%; margin-top: 10px; }
+        .btn-add { background-color: #ffc107; color: #000; width: auto; }
+        .btn-whatsapp { background-color: #25D366; color: white; font-size: 1.1em; }
+        .btn-clear { background-color: #f8d7da; color: #721c24; font-size: 0.8em; }
+        .total-price { font-size: 1.5em; font-weight: bold; color: #28a745; margin: 15px 0; }
+    </style>
+</head>
+<body>
+
+<div class="shop-container">
+    <h1>🥚 Fresh Egg Mart</h1>
+    
+    <div class="product-card">
+        <div>
+            <strong>Tray of 30 Eggs</strong><br>
+            <span>KES 400 per tray</span>
+        </div>
+        <button py-click="add_to_cart" class="btn-add">Add +</button>
+    </div>
+
+    <div class="cart-section">
+        <h3>Your Shopping Cart</h3>
+        <div id="cart-display">Your cart is empty.</div>
+        <div class="total-price">Total: KES <span id="total-amount">0</span></div>
+        
+        <button py-click="checkout_whatsapp" class="btn-whatsapp">Confirm Order via WhatsApp</button>
+        
+        <button py-click="clear_cart" class="btn-clear">Empty Cart</button>
+    </div>
+</div>
+
+<script type="py">
+from pyscript import document, window
+
+# Global variables
+cart_count = 0
+PRICE_PER_TRAY = 400
+# REPLACE THIS WITH THE SELLER'S PHONE NUMBER (Include country code, e.g., 254 for Kenya)
+SELLER_PHONE = "254700000000" 
+
+def update_ui():
+    display = document.querySelector("#cart-display")
+    total_display = document.querySelector("#total-amount")
+    
+    if cart_count == 0:
+        display.innerText = "Your cart is empty."
+    else:
+        display.innerText = f"Items: {cart_count} Tray(s) of Eggs"
+    
+    total_price = cart_count * PRICE_PER_TRAY
+    total_display.innerText = f"{total_price}"
+
+def add_to_cart(event):
+    global cart_count
+    cart_count += 1
+    update_ui()
+
+def clear_cart(event):
+    global cart_count
+    cart_count = 0
+    update_ui()
+
+def checkout_whatsapp(event):
+    global cart_count
+    if cart_count == 0:
+        window.alert("Your cart is empty! Add some eggs first.")
+        return
+
+    total_price = cart_count * PRICE_PER_TRAY
+    message = f"Hello! I would like to order {cart_count} tray(s) of eggs. Total amount is KES {total_price}."
+    
+    # URL encode the message for the web link
+    encoded_message = message.replace(" ", "%20")
+    whatsapp_url = f"https://wa.me/{SELLER_PHONE}?text={encoded_message}"
+    
+    # Open the WhatsApp link in a new tab
+    window.open(whatsapp_url, "_blank")
+</script>
+
+</body>
+</html>
